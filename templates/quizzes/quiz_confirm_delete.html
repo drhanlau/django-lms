@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Quiz - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Delete Quiz</h5>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to delete <strong>"{{ quiz.title }}"</strong>?</p>
+                    <p class="text-danger">This will delete all questions and student attempts.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                            <a href="{% url 'manage_quizzes' quiz.course.slug %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

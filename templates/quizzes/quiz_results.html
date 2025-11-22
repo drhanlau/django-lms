@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Quiz Results: {{ attempt.quiz.title }}</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="display-1 {% if attempt.is_passed %}text-success{% else %}text-danger{% endif %}">
+                        {{ attempt.score|floatformat:1 }}%
+                    </div>
+                    <p class="fs-4">
+                        {% if attempt.is_passed %}
+                        <i class="bi bi-check-circle-fill text-success"></i> Passed!
+                        {% else %}
+                        <i class="bi bi-x-circle-fill text-danger"></i> Not Passed
+                        {% endif %}
+                    </p>
+                    <p class="text-muted">Passing score: {{ attempt.quiz.passing_score }}%</p>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'quiz_detail' attempt.quiz.id %}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Quiz
+                        </a>
+                        <a href="{% url 'course_detail' attempt.quiz.course.slug %}" class="btn btn-primary">
+                            Continue Course
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Answer Review</h5>
+                </div>
+                <div class="card-body">
+                    {% for answer in answers %}
+                    <div class="mb-4 p-3 border rounded {% if answer.is_correct %}border-success{% else %}border-danger{% endif %}">
+                        <h6>
+                            <span class="badge bg-secondary me-2">{{ forloop.counter }}</span>
+                            {{ answer.question.text }}
+                        </h6>
+
+                        {% if answer.selected_choice %}
+                        <p class="mb-1">
+                            <strong>Your Answer:</strong>
+                            <span class="{% if answer.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                {{ answer.selected_choice.text }}
+                                {% if answer.is_correct %}
+                                <i class="bi bi-check-circle-fill"></i>
+                                {% else %}
+                                <i class="bi bi-x-circle-fill"></i>
+                                {% endif %}
+                            </span>
+                        </p>
+                        {% if not answer.is_correct %}
+                        <p class="mb-1 text-success">
+                            <strong>Correct Answer:</strong>
+                            {% for choice in answer.question.choices.all %}
+                            {% if choice.is_correct %}{{ choice.text }}{% endif %}
+                            {% endfor %}
+                        </p>
+                        {% endif %}
+                        {% else %}
+                        <p class="mb-1"><strong>Your Answer:</strong> {{ answer.text_answer|default:"No answer" }}</p>
+                        {% endif %}
+
+                        {% if answer.question.explanation %}
+                        <div class="mt-2 p-2 bg-light rounded">
+                            <small><strong>Explanation:</strong> {{ answer.question.explanation }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

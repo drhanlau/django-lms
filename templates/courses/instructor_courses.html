@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}My Courses - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Courses</h1>
+        <a href="{% url 'create_course' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create New Course
+        </a>
+    </div>
+
+    {% if courses %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Level</th>
+                    <th>Lessons</th>
+                    <th>Students</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>
+                        <strong>{{ course.title }}</strong>
+                        <br><small class="text-muted">{{ course.description|truncatewords:10 }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-{% if course.status == 'published' %}success{% elif course.status == 'draft' %}warning{% else %}secondary{% endif %}">
+                            {{ course.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ course.get_level_display }}</td>
+                    <td>{{ course.total_lessons }}</td>
+                    <td>{{ course.total_enrolled }}</td>
+                    <td>{{ course.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'edit_course' course.slug %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'manage_lessons' course.slug %}" class="btn btn-sm btn-outline-info" title="Lessons">
+                                <i class="bi bi-list-ul"></i>
+                            </a>
+                            <a href="{% url 'manage_quizzes' course.slug %}" class="btn btn-sm btn-outline-warning" title="Quizzes">
+                                <i class="bi bi-question-circle"></i>
+                            </a>
+                            <a href="{% url 'delete_course' course.slug %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-collection fs-1 text-muted"></i>
+        <h3 class="mt-3">No Courses Yet</h3>
+        <p class="text-muted">Create your first course to start teaching!</p>
+        <a href="{% url 'create_course' %}" class="btn btn-primary">Create Course</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

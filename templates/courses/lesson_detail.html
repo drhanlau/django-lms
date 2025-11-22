@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - {{ course.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 bg-light sidebar py-4">
+            <h5 class="px-3 mb-3">{{ course.title }}</h5>
+            <div class="list-group list-group-flush">
+                {% for l in course.lessons.all %}
+                <a href="{% url 'lesson_detail' course.slug l.slug %}"
+                   class="list-group-item list-group-item-action lesson-item {% if l.id == lesson.id %}active{% endif %}">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-secondary me-2">{{ forloop.counter }}</span>
+                        <span class="flex-grow-1">{{ l.title }}</span>
+                        {% if l.duration_minutes %}<small class="text-muted">{{ l.duration_minutes }}m</small>{% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            <div class="px-3 mt-4">
+                <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="bi bi-arrow-left"></i> Back to Course
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 py-4">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'course_detail' course.slug %}">{{ course.title }}</a></li>
+                        <li class="breadcrumb-item active">{{ lesson.title }}</li>
+                    </ol>
+                </nav>
+
+                <h2>{{ lesson.title }}</h2>
+
+                {% if lesson.content_type == 'video' and lesson.video_url %}
+                <div class="ratio ratio-16x9 mb-4">
+                    <iframe src="{{ lesson.video_url }}" allowfullscreen></iframe>
+                </div>
+                {% endif %}
+
+                {% if lesson.content %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        {{ lesson.content|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if lesson.file %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5>Downloadable Resource</h5>
+                        <a href="{{ lesson.file.url }}" class="btn btn-outline-primary" download>
+                            <i class="bi bi-download"></i> Download File
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Navigation and Complete Button -->
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div>
+                        {% if prev_lesson %}
+                        <a href="{% url 'lesson_detail' course.slug prev_lesson.slug %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Previous
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% if enrollment %}
+                        <form method="post" action="{% url 'complete_lesson' course.slug lesson.slug %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Mark as Complete
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% if next_lesson %}
+                        <a href="{% url 'lesson_detail' course.slug next_lesson.slug %}" class="btn btn-primary">
+                            Next <i class="bi bi-arrow-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

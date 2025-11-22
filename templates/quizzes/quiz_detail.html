@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'course_detail' course.slug %}">{{ course.title }}</a></li>
+            <li class="breadcrumb-item active">{{ quiz.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">{{ quiz.title }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if quiz.description %}
+                    <p>{{ quiz.description }}</p>
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0">{{ quiz.total_questions }}</h5>
+                                <small class="text-muted">Questions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0">{{ quiz.passing_score }}%</h5>
+                                <small class="text-muted">Passing Score</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0">{% if quiz.time_limit_minutes > 0 %}{{ quiz.time_limit_minutes }} min{% else %}No Limit{% endif %}</h5>
+                                <small class="text-muted">Time Limit</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if can_attempt %}
+                    <div class="text-center">
+                        <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-play-fill"></i> Start Quiz
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning text-center">
+                        <i class="bi bi-exclamation-triangle"></i> You have reached the maximum number of attempts for this quiz.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Attempts</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for attempt in attempts %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted">{{ attempt.started_at|date:"M d, Y" }}</small>
+                            {% if attempt.is_completed %}
+                            <br>
+                            <span class="badge bg-{% if attempt.is_passed %}success{% else %}danger{% endif %}">
+                                {{ attempt.score|floatformat:1 }}%
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% if attempt.is_completed %}
+                        <a href="{% url 'quiz_results' attempt.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        {% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted">No attempts yet</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

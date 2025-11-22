@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ action }} Question - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'manage_questions' quiz.id %}">{{ quiz.title }}</a></li>
+            <li class="breadcrumb-item active">{{ action }} Question</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">{{ action }} Question</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+
+                <hr>
+                <h5>Answer Choices</h5>
+                <p class="text-muted small">Add choices for multiple choice questions. Check the box for correct answers.</p>
+
+                {{ formset.management_form }}
+                {% for choice_form in formset %}
+                <div class="row mb-2 align-items-center">
+                    <div class="col-md-8">
+                        {{ choice_form.text }}
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            {{ choice_form.is_correct }}
+                            <label class="form-check-label">Correct</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        {% if choice_form.instance.pk %}
+                        {{ choice_form.DELETE }}
+                        <label class="form-check-label text-danger">Delete</label>
+                        {% endif %}
+                    </div>
+                    {{ choice_form.id }}
+                </div>
+                {% endfor %}
+
+                <hr>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Question</button>
+                    <a href="{% url 'manage_questions' quiz.id %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

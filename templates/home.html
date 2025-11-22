@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - LMS{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">Learn Without Limits</h1>
+        <p class="lead mb-4">Access world-class courses from expert instructors. Start your learning journey today.</p>
+        <div>
+            <a href="{% url 'course_list' %}" class="btn btn-light btn-lg me-2">Browse Courses</a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose Our Platform?</h2>
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-laptop fs-2"></i>
+                </div>
+                <h4 class="mt-3">Learn Anywhere</h4>
+                <p class="text-muted">Access courses from any device, anytime. Learn at your own pace.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-people fs-2"></i>
+                </div>
+                <h4 class="mt-3">Expert Instructors</h4>
+                <p class="text-muted">Learn from industry professionals with real-world experience.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="rounded-circle bg-warning text-white d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-trophy fs-2"></i>
+                </div>
+                <h4 class="mt-3">Track Progress</h4>
+                <p class="text-muted">Monitor your learning journey with detailed progress tracking.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Featured Courses</h2>
+        <div class="row">
+            {% for course in featured_courses %}
+            <div class="col-md-4 mb-4">
+                <div class="card card-course h-100">
+                    {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-book text-white fs-1"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.title }}</h5>
+                        <p class="card-text text-muted">{{ course.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ course.get_level_display }}</span>
+                            {% if course.is_free %}
+                            <span class="text-success fw-bold">Free</span>
+                            {% else %}
+                            <span class="fw-bold">${{ course.price }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{% url 'course_detail' course.slug %}" class="btn btn-primary w-100">View Course</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No courses available yet. Check back soon!</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'course_list' %}" class="btn btn-outline-primary">View All Courses</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

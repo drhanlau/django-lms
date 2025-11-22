@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Welcome, {{ user.first_name|default:user.username }}!</h1>
+
+    {% if user.is_student %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-book"></i> My Courses</h5>
+                </div>
+                <div class="card-body">
+                    {% if enrollments %}
+                    <div class="list-group list-group-flush">
+                        {% for enrollment in enrollments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'course_detail' enrollment.course.slug %}" class="text-decoration-none">
+                                            {{ enrollment.course.title }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="text-end" style="min-width: 150px;">
+                                    <div class="progress mb-1" style="height: 8px;">
+                                        <div class="progress-bar" role="progressbar" style="width: {{ enrollment.progress_percentage }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ enrollment.progress_percentage }}% complete</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted my-4">
+                        You haven't enrolled in any courses yet.
+                        <a href="{% url 'course_list' %}">Browse courses</a>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Enrolled Courses</span>
+                        <strong>{{ enrollments.count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Completed</span>
+                        <strong>{{ enrollments|length }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif user.is_instructor %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-collection"></i> My Courses</h5>
+                    <a href="{% url 'create_course' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> Create Course
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if courses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in courses %}
+                                <tr>
+                                    <td>{{ course.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if course.status == 'published' %}success{% elif course.status == 'draft' %}warning{% else %}secondary{% endif %}">
+                                            {{ course.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ course.total_enrolled }}</td>
+                                    <td>
+                                        <a href="{% url 'edit_course' course.slug %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'manage_lessons' course.slug %}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-list"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted my-4">
+                        You haven't created any courses yet.
+                        <a href="{% url 'create_course' %}">Create your first course</a>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Courses</span>
+                        <strong>{{ courses.count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Students</span>
+                        <strong>{{ total_students|default:0 }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
